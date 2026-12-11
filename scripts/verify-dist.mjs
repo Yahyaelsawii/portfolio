@@ -16,7 +16,7 @@ const forbiddenNames = new Set([
 ]);
 const forbiddenDirectories = new Set([".git", "functions", "scripts", "test", "workers"]);
 const addedGiftitProjects = ["giftit-saudi-market-entry", "giftit-one-table", "giftit-email-lifecycle", "giftit-saudi-arabic", "giftit-app-positioning"];
-const requiredPaths = ["index.html", "404.html", "admin/index.html", "admin/log/index.html", "_headers", "_redirects", "_routes.json", "personalization.js", "assets/pdfs/Yahya_ElSawi_CV.pdf", "assets/pdfs/Yahya_ElSawi_Recruiter_Pack.pdf", "output/pdf/Yahya_ElSawi_Portfolio_Roadmap_and_Sitemap.pdf", "about/index.html", "contact/index.html", "resume/index.html", "terminal/index.html", "work/index.html", "work/gift-it/index.html", "work/network-automation/index.html", "work/vr-neuroanatomy/index.html", ...addedGiftitProjects.map(id => `work/${id}/index.html`)];
+const requiredPaths = ["index.html", "404.html", "_headers", "_redirects", "_routes.json", "personalization.js", "assets/pdfs/Yahya_ElSawi_CV.pdf", "assets/pdfs/Yahya_ElSawi_Recruiter_Pack.pdf", "output/pdf/Yahya_ElSawi_Portfolio_Roadmap_and_Sitemap.pdf", "about/index.html", "contact/index.html", "resume/index.html", "terminal/index.html", "work/index.html", "work/gift-it/index.html", "work/network-automation/index.html", "work/vr-neuroanatomy/index.html", ...addedGiftitProjects.map(id => `work/${id}/index.html`)];
 const structuredDataPaths = [
   "index.html",
   "about/index.html",
@@ -69,7 +69,7 @@ async function walk(directory) {
 for (const requiredPath of requiredPaths) await access(path.join(output, requiredPath));
 
 const functionRoutes = JSON.parse(await readFile(path.join(output, "_routes.json"), "utf8"));
-for (const requiredRoute of ["/api/*", "/admin/api/*"]) {
+for (const requiredRoute of ["/api/*"]) {
   if (!functionRoutes.include?.includes(requiredRoute)) throw new Error(`Pages Functions route is missing: ${requiredRoute}`);
 }
 

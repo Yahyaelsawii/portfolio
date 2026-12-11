@@ -12,10 +12,6 @@
 /api/*
   Cache-Control: no-store, max-age=0
 
-/admin/*
-  Cache-Control: no-store, max-age=0
-  X-Robots-Tag: noindex, nofollow, noarchive
-
 /vr-neuroanatomy*
   Cache-Control: no-store, max-age=0
   X-Robots-Tag: noindex, nofollow, noarchive
