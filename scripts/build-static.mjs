@@ -164,8 +164,6 @@ const publicFiles = [
   "_headers",
   "_redirects",
   "_routes.json",
-  "admin-router.js",
-  "dashboard.js",
   "main.js",
   "personalization.js",
   "redirect.js",
@@ -175,7 +173,6 @@ const publicFiles = [
 ];
 const publicPaths = [
   ...publicFiles,
-  "admin",
   "assets/favicon",
   "assets/logos/gift-it-official.png",
   "assets/logos/starlink-infinigate.svg",
@@ -269,7 +266,7 @@ const cleanRoutes = {
 };
 
 const privateCleanRoutes = {
-  "admin/log.html": "admin/log/index.html"
+
 };
 
 async function copyCleanRoute(sourcePath, routePath) {
@@ -279,23 +276,6 @@ async function copyCleanRoute(sourcePath, routePath) {
   if (html === source) throw new Error(`Clean route source has no <head>: ${sourcePath}`);
   await mkdir(path.dirname(destination), { recursive:true });
   await writeFile(destination, html);
-}
-
-async function copyPrivateLogRoute(sourcePath, routePath) {
-  const source = await readFile(path.join(root, sourcePath), "utf8");
-  const html = source
-    .replace('href="../styles.css', 'href="/styles.css')
-    .replace('src="../admin-router.js', 'src="/admin-router.js')
-    .replace('src="../main.js', 'src="/main.js')
-    .replace('href="../assets/', 'href="/assets/')
-    .replaceAll('href="index.html"', 'href="/admin/"')
-    .replace('href="../index.html"', 'href="/"');
-  if (html === source) throw new Error(`Private route source was not normalized: ${sourcePath}`);
-  for (const destinationPath of [sourcePath, routePath]) {
-    const destination = path.join(output, destinationPath);
-    await mkdir(path.dirname(destination), { recursive:true });
-    await writeFile(destination, html);
-  }
 }
 
 async function injectStructuredData(routePath, data) {
@@ -310,7 +290,6 @@ async function injectStructuredData(routePath, data) {
 async function unifyPublicFooters() {
   const footer = '<footer class="footer"><div class="shell footer-row"><span>© 2026 Yahya El-Sawi · Dubai, UAE</span><nav class="footer-links" aria-label="Footer"><a class="text-link" href="/">Home</a><a class="text-link" href="/work">Work</a><a class="text-link" href="/about">About</a><a class="text-link" href="/contact">Contact</a><a class="text-link" href="/privacy">Privacy Policy</a><a class="text-link" href="/terms">Terms and Conditions</a><button type="button" class="text-link privacy-choice-link" data-open-personalization>Cookie settings</button></nav></div></footer>';
   const walk = async directory => (await Promise.all((await readdir(directory, { withFileTypes:true })).map(async entry => {
-    if (entry.name === "admin") return [];
     const full = path.join(directory, entry.name);
     return entry.isDirectory() ? walk(full) : [full];
   }))).flat();
@@ -324,7 +303,6 @@ async function unifyPublicFooters() {
 
 async function addNativeSkipLinks() {
   const walk = async directory => (await Promise.all((await readdir(directory, { withFileTypes:true })).map(async entry => {
-    if (entry.name === "admin") return [];
     const full = path.join(directory, entry.name);
     return entry.isDirectory() ? walk(full) : [full];
   }))).flat();
@@ -434,9 +412,6 @@ for (const [sourcePath, routePath] of Object.entries(cleanRoutes)) {
   await copyCleanRoute(sourcePath, routePath);
 }
 
-for (const [sourcePath, routePath] of Object.entries(privateCleanRoutes)) {
-  await copyPrivateLogRoute(sourcePath, routePath);
-}
 
 for (const [sourcePath, routePath] of Object.entries(projectRoutes)) {
   const project = findProject(path.basename(sourcePath, ".html"));
